@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="az"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maintenance Planner · Model müqayisəsi</title>
+<style>
+body{max-width:1000px;margin:auto;padding:4vw;background:#f3f6f8;color:#123449;font:16px/1.5 system-ui}
+small{font-weight:700;color:#07695e;letter-spacing:.07em}h1{font-size:clamp(26px,4vw,44px);line-height:1.15;margin:12px 0}
+h2{font-size:19px}p{max-width:80ch}select{font:inherit;padding:7px;border:1px solid #9cb6bd;border-radius:8px}
+#stats{display:grid;gap:10px;grid-template-columns:repeat(2,1fr);margin:18px 0}
+article,details{padding:16px;border-radius:12px;background:white}article:first-child{background:#08665c;color:white}
+strong{display:block;font-size:28px}summary{cursor:pointer}details{margin:12px 0}
+table{width:100%;border-collapse:collapse;background:white;text-align:left;table-layout:fixed}
+th,td{padding:12px;border-bottom:1px solid #d5e1e6;vertical-align:top;overflow-wrap:anywhere}th{background:#e0eaed}
+th:first-child{width:15%}td:nth-child(2){background:#e5f6ee;color:#085b51;font-weight:650}
+span{display:block;margin:0 0 5px}footer{font-size:14px;margin:18px 0}
+@media(max-width:650px){#stats{grid-template-columns:1fr}article{padding:10px}strong{float:right;font-size:16px}th,td{font-size:13px;padding:6px}}
+</style>
+<main>
+<small>AZURE PDM · 100 CİHAZ · 2015</small>
+<h1>Usta hansı cihazlara baxsın?</h1>
+<p>Hər gün saat 08:00-da Random Forest sensor ölçmələri, xəta və texniki xidmət tarixçəsinə görə cihazları sıralayır. Yaşıl sütun həmin səhərin yoxlama planıdır. Sağda sonradan jurnalda qeydə alınmış nasazlıqlar görünür.</p>
+<label>Gündəlik yoxlama limiti <select id="limit"></select></label>
+<h2>Nasazlıqdan əvvəl cihaz siyahıya düşübmü?</h2>
+<div id="stats" aria-live="polite"></div><p id="summary"></p>
+<details><summary>Dörd üsul necə müqayisə olunur?</summary>
+<p>Hər üsul eyni sayda cihaz seçir. İlkin model cari ölçmələrdən və son 6 və 24 saatın ortalamalarından istifadə edir. Yeni model həm də son 24 saatdakı xəta saylarını və hər komponentin son xidmətindən keçən vaxtı nəzərə alır. Üçüncü üsul yalnız cari vibrasiyaya baxır. Adi növbə cihaz nömrələri ilə ardıcıl irəliləyir. Limit dəyişəndə növbənin günləri də dəyişir.</p>
+<p>Hər cihazda səhər 08:00-dan sonrakı 24 saatda ən azı bir nasazlıq varsa, bir hal sayılır. Eyni cihazda bir neçə komponent sıradan çıxanda yalnız ilk vaxt göstərilir. Saatlar datasetdəki kimidir.</p></details>
+<h2>1 oktyabr – 30 dekabr · 91 günlük sınaq</h2>
+<table><thead><tr><th>Gün</th><th>Ustanın baxacağı cihazlar</th><th>Sonrakı 24 saatda nə baş verdi?</th></tr></thead><tbody id="days"></tbody></table>
+<footer>Microsoft Azure PdM nümunəsi · Tarixi backtest. Seçim nasazlığın qarşısının alındığını göstərmir.</footer>
+</main>
+<script>
+const records = {{records}};
+const limit = document.querySelector('#limit');
+for(let i=1;i<=10;i++) limit.add(new Option(i,i,false,i===2));
+function render(){
+  const n=Number(limit.value);
+  const hits=[0,0,0,0];
+  let total=0;
+  const days=document.querySelector('#days');
+  days.replaceChildren();
+  for(const day of records){
+    const choices=[day.model.slice(0,n),day.original.slice(0,n),day.vibration.slice(0,n),day.rotations[n-1]];
+    const row=days.insertRow();
+    row.insertCell().textContent=day.date+' · 08:00';
+    row.insertCell().textContent=choices[0].join(', ');
+    const result=row.insertCell();
+    for(const [machine,time] of Object.entries(day.failed)){
+      total++;
+      choices.forEach((list,i)=>{if(list.includes(machine)) hits[i]++});
+      const event=document.createElement('span');
+      event.textContent=machine+' · '+time+' · '+(choices[0].includes(machine)?'Siyahıda idi':'Siyahıda yox idi');
+      result.append(event);
+    }
+    if(!result.childElementCount) result.textContent='Nasazlıq qeydə alınmadı';
+  }
+  const stats=document.querySelector('#stats');
+  stats.replaceChildren();
+  ['Yeni Random Forest','İlkin Random Forest','Yalnız vibrasiya','Adi növbə'].forEach((name,i)=>{
+    const card=document.createElement('article');
+    card.textContent=name;
+    const count=document.createElement('strong');
+    count.textContent=hits[i]+' / '+total;
+    card.append(count);
+    stats.append(card);
+  });
+  document.querySelector('#summary').textContent='Modelin seçdiyi '+(records.length*n)+' yoxlamadan '+hits[0]+'-də cihazda sonradan nasazlıq qeydə alındı. Qalan '+(total-hits[0])+' nasazlıq halında cihaz siyahıdan kənarda qaldı.';
+}
+limit.addEventListener('change',render);
+render();
+</script></html>

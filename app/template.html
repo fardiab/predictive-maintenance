@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="az"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maintenance Planner</title>
+<style>
+body{background:#f2f5f7;color:#112d40;font:16px/1.5 system-ui;margin:auto;padding:4vw;max-width:960px}
+small{color:#08675b;font-weight:700;letter-spacing:.1em} h1{font-size:clamp(28px,5vw,46px);margin:8px 0}
+h2{font-size:18px;margin:24px 0 12px}p,footer{color:#43586b;max-width:76ch}
+input{position:absolute;opacity:0;width:1px}label{display:inline-block;padding:10px 0;width:min(13%,56px);text-align:center;background:white;border-radius:9px;margin-right:4px;cursor:pointer;font-weight:bold}
+input:checked+label{background:#09685e;color:white}input:focus-visible+label{outline:3px solid #de8321}
+section{display:none}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+article{border-radius:14px;background:#16364d;color:white;padding:20px}article:first-child{background:#09685e}
+b{display:block;font-size:32px} .scroll{overflow:auto;border-radius:12px}table{background:white;border-collapse:collapse;width:100%;min-width:610px;text-align:left}
+td,th{padding:12px;border-bottom:1px solid #e4ebee}th{background:#dce8ed;font-size:14px}td:nth-child(2){color:#09685e;font-weight:600}
+footer{font-size:14px;margin-top:20px}
+td span{display:block;color:#4a6270;font-size:13px;font-weight:400;margin-top:3px}
+td:nth-child(2){background:#effbf6}th:nth-child(2){background:#09685e;color:white}
+td:first-child{white-space:nowrap}td{vertical-align:top}th:first-child{width:16%}
+th:nth-child(2){width:42%}details{margin-top:18px}summary{cursor:pointer;color:#09685e;font-weight:650}
+@media(max-width:680px){
+  .stats{grid-template-columns:1fr}table,tbody,tr,td{display:block;min-width:0}
+  thead{display:none}tr{border-bottom:6px solid #f2f5f7}
+  td:first-child span{display:inline;margin-left:8px}
+  td:not(:first-child)::before{display:block;font-size:13px;font-weight:500;margin-bottom:4px}
+  td:nth-child(2)::before{content:"Ustanın baxacağı nasoslar"}
+  td:nth-child(3)::before{content:"Sonrakı 24 saatda nə baş verdi?"}
+  details td:nth-child(3)::before{content:"Adi növbə ilə seçilsəydi"}
+}
+{{rules}}
+</style>
+<main>
+<small>SİNTETİK DEMO · 6 NASOS · YANVAR 2026</small>
+<h1>Maintenance Planner</h1>
+<p>Hər səhər saat 08:00-da vibrasiyası ən yüksək olan nasosları yoxlamaq üçün seçirik. P01–P06 nasosların kodlarıdır. Bütün saatlar UTC ilə göstərilir.</p>
+<h2>Gündə neçə nasosu yoxlamaq olar?</h2>
+{{controls}}
+{{panels}}
+<footer>Vibrasiya sadə sıralama meyarıdır. Demo nasazlıq ehtimalını və yoxlama ilə neçə nasazlığın qarşısının alınacağını hesablamır.</footer>
+</main></html>

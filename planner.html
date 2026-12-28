@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="az"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maintenance Planner</title>
+<style>
+body{background:#f2f5f7;color:#112d40;font:16px/1.5 system-ui;margin:auto;padding:4vw;max-width:960px}
+small{color:#08675b;font-weight:700;letter-spacing:.1em} h1{font-size:clamp(28px,5vw,46px);margin:8px 0}
+h2{font-size:18px;margin:24px 0 12px}p,footer{color:#43586b;max-width:76ch}
+input{position:absolute;opacity:0;width:1px}label{display:inline-block;padding:10px 0;width:min(13%,56px);text-align:center;background:white;border-radius:9px;margin-right:4px;cursor:pointer;font-weight:bold}
+input:checked+label{background:#09685e;color:white}input:focus-visible+label{outline:3px solid #de8321}
+section{display:none}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+article{border-radius:14px;background:#16364d;color:white;padding:20px}article:first-child{background:#09685e}
+b{display:block;font-size:32px} .scroll{overflow:auto;border-radius:12px}table{background:white;border-collapse:collapse;width:100%;min-width:610px;text-align:left}
+td,th{padding:12px;border-bottom:1px solid #e4ebee}th{background:#dce8ed;font-size:14px}td:nth-child(2){color:#09685e;font-weight:600}
+footer{font-size:14px;margin-top:20px}
+td span{display:block;color:#4a6270;font-size:13px;font-weight:400;margin-top:3px}
+td:nth-child(2){background:#effbf6}th:nth-child(2){background:#09685e;color:white}
+td:first-child{white-space:nowrap}td{vertical-align:top}th:first-child{width:16%}
+th:nth-child(2){width:42%}details{margin-top:18px}summary{cursor:pointer;color:#09685e;font-weight:650}
+@media(max-width:680px){
+  .stats{grid-template-columns:1fr}table,tbody,tr,td{display:block;min-width:0}
+  thead{display:none}tr{border-bottom:6px solid #f2f5f7}
+  td:first-child span{display:inline;margin-left:8px}
+  td:not(:first-child)::before{display:block;font-size:13px;font-weight:500;margin-bottom:4px}
+  td:nth-child(2)::before{content:"Ustanın baxacağı nasoslar"}
+  td:nth-child(3)::before{content:"Sonrakı 24 saatda nə baş verdi?"}
+  details td:nth-child(3)::before{content:"Adi növbə ilə seçilsəydi"}
+}
+#n1:checked ~ #plan1 {display:block}
+#n2:checked ~ #plan2 {display:block}
+#n3:checked ~ #plan3 {display:block}
+#n4:checked ~ #plan4 {display:block}
+#n5:checked ~ #plan5 {display:block}
+#n6:checked ~ #plan6 {display:block}
+</style>
+<main>
+<small>SİNTETİK DEMO · 6 NASOS · YANVAR 2026</small>
+<h1>Maintenance Planner</h1>
+<p>Hər səhər saat 08:00-da vibrasiyası ən yüksək olan nasosları yoxlamaq üçün seçirik. P01–P06 nasosların kodlarıdır. Bütün saatlar UTC ilə göstərilir.</p>
+<h2>Gündə neçə nasosu yoxlamaq olar?</h2>
+<input type="radio" name="budget" id="n1" ><label for="n1">1</label><input type="radio" name="budget" id="n2" checked><label for="n2">2</label><input type="radio" name="budget" id="n3" ><label for="n3">3</label><input type="radio" name="budget" id="n4" ><label for="n4">4</label><input type="radio" name="budget" id="n5" ><label for="n5">5</label><input type="radio" name="budget" id="n6" ><label for="n6">6</label>
+
+    <section id="plan1">
+      <h2>Ustanın gündəlik planı · 1 nasos</h2>
+      <p>Usta yalnız yaşıl sütundakı nasoslara baxır. Son sütunda demo jurnalında sonradan qeydə alınan hadisələr göstərilir. Məsələn, 1 yanvar sətri həmin gün saat 08:00-dan 2 yanvar saat 08:00-a
+      qədər olan dövrü əhatə edir.</p>
+      <div class="scroll"><table><thead><tr><th>Səhər planı</th>
+      <th>Usta hansı nasoslara baxsın?</th><th>Sonrakı 24 saatda nə baş verdi?</th></tr></thead>
+      <tbody><tr><td>1 yanvar<span>08:00</span></td><td><strong>P03</strong><span>P03 — 5.4 mm/s</span></td><td><strong>P03 · 1 yanvar, 18:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>2 yanvar<span>08:00</span></td><td><strong>P02</strong><span>P02 — 5.7 mm/s</span></td><td><strong>P04 · 2 yanvar, 22:00</strong><span>Səhər seçilməmişdi</span></td></tr><tr><td>3 yanvar<span>08:00</span></td><td><strong>P06</strong><span>P06 — 5.2 mm/s</span></td><td>Nasazlıq qeydə alınmadı</td></tr><tr><td>4 yanvar<span>08:00</span></td><td><strong>P06</strong><span>P06 — 5.1 mm/s</span></td><td><strong>P01 · 4 yanvar, 14:00</strong><span>Səhər seçilməmişdi</span></td></tr><tr><td>5 yanvar<span>08:00</span></td><td><strong>P04</strong><span>P04 — 5.1 mm/s</span></td><td><strong>P04 · 5 yanvar, 18:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>6 yanvar<span>08:00</span></td><td><strong>P05</strong><span>P05 — 5.3 mm/s</span></td><td><strong>P05 · 6 yanvar, 21:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>7 yanvar<span>08:00</span></td><td><strong>P02</strong><span>P02 — 5.2 mm/s</span></td><td><strong>P02 · 7 yanvar, 16:00</strong><span>Səhər seçilmişdi</span></td></tr></tbody></table></div>
+      <h2>Neçə nasaz nasosu əvvəlcədən seçmişdik?</h2>
+      <div class="stats"><article>Vibrasiyaya görə seçəndə<b>4 / 6</b></article>
+      <article>Adi növbə ilə getsəydik<b>0 / 6</b></article></div>
+      <details><summary>Adi növbə ilə getsəydik, hansı nasoslara baxardıq?</summary>
+      <p>Bu cədvəl yalnız müqayisə üçündür. Adi növbədə nasosları P01-dən başlayaraq
+      nömrə sırası ilə seçirik. Ertəsi gün qaldığımız yerdən davam edirik.
+      Hər iki halda həftəlik yoxlama sayı eynidir (7).</p>
+      <div class="scroll"><table><thead><tr><th>Gün</th><th>Ustanın planı</th>
+      <th>Adi növbə ilə seçilsəydi</th></tr></thead>
+      <tbody><tr><td>1 yanvar</td><td>P03</td><td>P01</td></tr><tr><td>2 yanvar</td><td>P02</td><td>P02</td></tr><tr><td>3 yanvar</td><td>P06</td><td>P03</td></tr><tr><td>4 yanvar</td><td>P06</td><td>P04</td></tr><tr><td>5 yanvar</td><td>P04</td><td>P05</td></tr><tr><td>6 yanvar</td><td>P05</td><td>P06</td></tr><tr><td>7 yanvar</td><td>P02</td><td>P01</td></tr></tbody></table></div></details>
+    </section>
+    <section id="plan2">
+      <h2>Ustanın gündəlik planı · 2 nasos</h2>
+      <p>Usta yalnız yaşıl sütundakı nasoslara baxır. Son sütunda demo jurnalında sonradan qeydə alınan hadisələr göstərilir. Məsələn, 1 yanvar sətri həmin gün saat 08:00-dan 2 yanvar saat 08:00-a
+      qədər olan dövrü əhatə edir.</p>
+      <div class="scroll"><table><thead><tr><th>Səhər planı</th>
+      <th>Usta hansı nasoslara baxsın?</th><th>Sonrakı 24 saatda nə baş verdi?</th></tr></thead>
+      <tbody><tr><td>1 yanvar<span>08:00</span></td><td><strong>P03, P05</strong><span>P03 — 5.4 · P05 — 4.8 mm/s</span></td><td><strong>P03 · 1 yanvar, 18:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>2 yanvar<span>08:00</span></td><td><strong>P02, P04</strong><span>P02 — 5.7 · P04 — 4.6 mm/s</span></td><td><strong>P04 · 2 yanvar, 22:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>3 yanvar<span>08:00</span></td><td><strong>P06, P04</strong><span>P06 — 5.2 · P04 — 4.1 mm/s</span></td><td>Nasazlıq qeydə alınmadı</td></tr><tr><td>4 yanvar<span>08:00</span></td><td><strong>P06, P05</strong><span>P06 — 5.1 · P05 — 4.5 mm/s</span></td><td><strong>P01 · 4 yanvar, 14:00</strong><span>Səhər seçilməmişdi</span></td></tr><tr><td>5 yanvar<span>08:00</span></td><td><strong>P04, P03</strong><span>P04 — 5.1 · P03 — 4.4 mm/s</span></td><td><strong>P04 · 5 yanvar, 18:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>6 yanvar<span>08:00</span></td><td><strong>P05, P03</strong><span>P05 — 5.3 · P03 — 4.5 mm/s</span></td><td><strong>P05 · 6 yanvar, 21:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>7 yanvar<span>08:00</span></td><td><strong>P02, P01</strong><span>P02 — 5.2 · P01 — 4.7 mm/s</span></td><td><strong>P02 · 7 yanvar, 16:00</strong><span>Səhər seçilmişdi</span></td></tr></tbody></table></div>
+      <h2>Neçə nasaz nasosu əvvəlcədən seçmişdik?</h2>
+      <div class="stats"><article>Vibrasiyaya görə seçəndə<b>5 / 6</b></article>
+      <article>Adi növbə ilə getsəydik<b>5 / 6</b></article></div>
+      <details><summary>Adi növbə ilə getsəydik, hansı nasoslara baxardıq?</summary>
+      <p>Bu cədvəl yalnız müqayisə üçündür. Adi növbədə nasosları P01-dən başlayaraq
+      nömrə sırası ilə seçirik. Ertəsi gün qaldığımız yerdən davam edirik.
+      Hər iki halda həftəlik yoxlama sayı eynidir (14).</p>
+      <div class="scroll"><table><thead><tr><th>Gün</th><th>Ustanın planı</th>
+      <th>Adi növbə ilə seçilsəydi</th></tr></thead>
+      <tbody><tr><td>1 yanvar</td><td>P03, P05</td><td>P01, P02</td></tr><tr><td>2 yanvar</td><td>P02, P04</td><td>P03, P04</td></tr><tr><td>3 yanvar</td><td>P06, P04</td><td>P05, P06</td></tr><tr><td>4 yanvar</td><td>P06, P05</td><td>P01, P02</td></tr><tr><td>5 yanvar</td><td>P04, P03</td><td>P03, P04</td></tr><tr><td>6 yanvar</td><td>P05, P03</td><td>P05, P06</td></tr><tr><td>7 yanvar</td><td>P02, P01</td><td>P01, P02</td></tr></tbody></table></div></details>
+    </section>
+    <section id="plan3">
+      <h2>Ustanın gündəlik planı · 3 nasos</h2>
+      <p>Usta yalnız yaşıl sütundakı nasoslara baxır. Son sütunda demo jurnalında sonradan qeydə alınan hadisələr göstərilir. Məsələn, 1 yanvar sətri həmin gün saat 08:00-dan 2 yanvar saat 08:00-a
+      qədər olan dövrü əhatə edir.</p>
+      <div class="scroll"><table><thead><tr><th>Səhər planı</th>
+      <th>Usta hansı nasoslara baxsın?</th><th>Sonrakı 24 saatda nə baş verdi?</th></tr></thead>
+      <tbody><tr><td>1 yanvar<span>08:00</span></td><td><strong>P03, P05, P02</strong><span>P03 — 5.4 · P05 — 4.8 · P02 — 3.1 mm/s</span></td><td><strong>P03 · 1 yanvar, 18:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>2 yanvar<span>08:00</span></td><td><strong>P02, P04, P06</strong><span>P02 — 5.7 · P04 — 4.6 · P06 — 3.6 mm/s</span></td><td><strong>P04 · 2 yanvar, 22:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>3 yanvar<span>08:00</span></td><td><strong>P06, P04, P01</strong><span>P06 — 5.2 · P04 — 4.1 · P01 — 3.2 mm/s</span></td><td>Nasazlıq qeydə alınmadı</td></tr><tr><td>4 yanvar<span>08:00</span></td><td><strong>P06, P05, P01</strong><span>P06 — 5.1 · P05 — 4.5 · P01 — 4.1 mm/s</span></td><td><strong>P01 · 4 yanvar, 14:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>5 yanvar<span>08:00</span></td><td><strong>P04, P03, P06</strong><span>P04 — 5.1 · P03 — 4.4 · P06 — 3.8 mm/s</span></td><td><strong>P04 · 5 yanvar, 18:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>6 yanvar<span>08:00</span></td><td><strong>P05, P03, P02</strong><span>P05 — 5.3 · P03 — 4.5 · P02 — 3.7 mm/s</span></td><td><strong>P05 · 6 yanvar, 21:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>7 yanvar<span>08:00</span></td><td><strong>P02, P01, P06</strong><span>P02 — 5.2 · P01 — 4.7 · P06 — 3.8 mm/s</span></td><td><strong>P02 · 7 yanvar, 16:00</strong><span>Səhər seçilmişdi</span></td></tr></tbody></table></div>
+      <h2>Neçə nasaz nasosu əvvəlcədən seçmişdik?</h2>
+      <div class="stats"><article>Vibrasiyaya görə seçəndə<b>6 / 6</b></article>
+      <article>Adi növbə ilə getsəydik<b>4 / 6</b></article></div>
+      <details><summary>Adi növbə ilə getsəydik, hansı nasoslara baxardıq?</summary>
+      <p>Bu cədvəl yalnız müqayisə üçündür. Adi növbədə nasosları P01-dən başlayaraq
+      nömrə sırası ilə seçirik. Ertəsi gün qaldığımız yerdən davam edirik.
+      Hər iki halda həftəlik yoxlama sayı eynidir (21).</p>
+      <div class="scroll"><table><thead><tr><th>Gün</th><th>Ustanın planı</th>
+      <th>Adi növbə ilə seçilsəydi</th></tr></thead>
+      <tbody><tr><td>1 yanvar</td><td>P03, P05, P02</td><td>P01, P02, P03</td></tr><tr><td>2 yanvar</td><td>P02, P04, P06</td><td>P04, P05, P06</td></tr><tr><td>3 yanvar</td><td>P06, P04, P01</td><td>P01, P02, P03</td></tr><tr><td>4 yanvar</td><td>P06, P05, P01</td><td>P04, P05, P06</td></tr><tr><td>5 yanvar</td><td>P04, P03, P06</td><td>P01, P02, P03</td></tr><tr><td>6 yanvar</td><td>P05, P03, P02</td><td>P04, P05, P06</td></tr><tr><td>7 yanvar</td><td>P02, P01, P06</td><td>P01, P02, P03</td></tr></tbody></table></div></details>
+    </section>
+    <section id="plan4">
+      <h2>Ustanın gündəlik planı · 4 nasos</h2>
+      <p>Usta yalnız yaşıl sütundakı nasoslara baxır. Son sütunda demo jurnalında sonradan qeydə alınan hadisələr göstərilir. Məsələn, 1 yanvar sətri həmin gün saat 08:00-dan 2 yanvar saat 08:00-a
+      qədər olan dövrü əhatə edir.</p>
+      <div class="scroll"><table><thead><tr><th>Səhər planı</th>
+      <th>Usta hansı nasoslara baxsın?</th><th>Sonrakı 24 saatda nə baş verdi?</th></tr></thead>
+      <tbody><tr><td>1 yanvar<span>08:00</span></td><td><strong>P03, P05, P02, P06</strong><span>P03 — 5.4 · P05 — 4.8 · P02 — 3.1 · P06 — 2.9 mm/s</span></td><td><strong>P03 · 1 yanvar, 18:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>2 yanvar<span>08:00</span></td><td><strong>P02, P04, P06, P01</strong><span>P02 — 5.7 · P04 — 4.6 · P06 — 3.6 · P01 — 3.2 mm/s</span></td><td><strong>P04 · 2 yanvar, 22:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>3 yanvar<span>08:00</span></td><td><strong>P06, P04, P01, P05</strong><span>P06 — 5.2 · P04 — 4.1 · P01 — 3.2 · P05 — 2.8 mm/s</span></td><td>Nasazlıq qeydə alınmadı</td></tr><tr><td>4 yanvar<span>08:00</span></td><td><strong>P06, P05, P01, P02</strong><span>P06 — 5.1 · P05 — 4.5 · P01 — 4.1 · P02 — 3.5 mm/s</span></td><td><strong>P01 · 4 yanvar, 14:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>5 yanvar<span>08:00</span></td><td><strong>P04, P03, P06, P01</strong><span>P04 — 5.1 · P03 — 4.4 · P06 — 3.8 · P01 — 2.8 mm/s</span></td><td><strong>P04 · 5 yanvar, 18:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>6 yanvar<span>08:00</span></td><td><strong>P05, P03, P02, P01</strong><span>P05 — 5.3 · P03 — 4.5 · P02 — 3.7 · P01 — 3.1 mm/s</span></td><td><strong>P05 · 6 yanvar, 21:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>7 yanvar<span>08:00</span></td><td><strong>P02, P01, P06, P05</strong><span>P02 — 5.2 · P01 — 4.7 · P06 — 3.8 · P05 — 3.6 mm/s</span></td><td><strong>P02 · 7 yanvar, 16:00</strong><span>Səhər seçilmişdi</span></td></tr></tbody></table></div>
+      <h2>Neçə nasaz nasosu əvvəlcədən seçmişdik?</h2>
+      <div class="stats"><article>Vibrasiyaya görə seçəndə<b>6 / 6</b></article>
+      <article>Adi növbə ilə getsəydik<b>4 / 6</b></article></div>
+      <details><summary>Adi növbə ilə getsəydik, hansı nasoslara baxardıq?</summary>
+      <p>Bu cədvəl yalnız müqayisə üçündür. Adi növbədə nasosları P01-dən başlayaraq
+      nömrə sırası ilə seçirik. Ertəsi gün qaldığımız yerdən davam edirik.
+      Hər iki halda həftəlik yoxlama sayı eynidir (28).</p>
+      <div class="scroll"><table><thead><tr><th>Gün</th><th>Ustanın planı</th>
+      <th>Adi növbə ilə seçilsəydi</th></tr></thead>
+      <tbody><tr><td>1 yanvar</td><td>P03, P05, P02, P06</td><td>P01, P02, P03, P04</td></tr><tr><td>2 yanvar</td><td>P02, P04, P06, P01</td><td>P05, P06, P01, P02</td></tr><tr><td>3 yanvar</td><td>P06, P04, P01, P05</td><td>P03, P04, P05, P06</td></tr><tr><td>4 yanvar</td><td>P06, P05, P01, P02</td><td>P01, P02, P03, P04</td></tr><tr><td>5 yanvar</td><td>P04, P03, P06, P01</td><td>P05, P06, P01, P02</td></tr><tr><td>6 yanvar</td><td>P05, P03, P02, P01</td><td>P03, P04, P05, P06</td></tr><tr><td>7 yanvar</td><td>P02, P01, P06, P05</td><td>P01, P02, P03, P04</td></tr></tbody></table></div></details>
+    </section>
+    <section id="plan5">
+      <h2>Ustanın gündəlik planı · 5 nasos</h2>
+      <p>Usta yalnız yaşıl sütundakı nasoslara baxır. Son sütunda demo jurnalında sonradan qeydə alınan hadisələr göstərilir. Məsələn, 1 yanvar sətri həmin gün saat 08:00-dan 2 yanvar saat 08:00-a
+      qədər olan dövrü əhatə edir.</p>
+      <div class="scroll"><table><thead><tr><th>Səhər planı</th>
+      <th>Usta hansı nasoslara baxsın?</th><th>Sonrakı 24 saatda nə baş verdi?</th></tr></thead>
+      <tbody><tr><td>1 yanvar<span>08:00</span></td><td><strong>P03, P05, P02, P06, P04</strong><span>P03 — 5.4 · P05 — 4.8 · P02 — 3.1 · P06 — 2.9 · P04 — 2.3 mm/s</span></td><td><strong>P03 · 1 yanvar, 18:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>2 yanvar<span>08:00</span></td><td><strong>P02, P04, P06, P01, P03</strong><span>P02 — 5.7 · P04 — 4.6 · P06 — 3.6 · P01 — 3.2 · P03 — 2.4 mm/s</span></td><td><strong>P04 · 2 yanvar, 22:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>3 yanvar<span>08:00</span></td><td><strong>P06, P04, P01, P05, P03</strong><span>P06 — 5.2 · P04 — 4.1 · P01 — 3.2 · P05 — 2.8 · P03 — 2.1 mm/s</span></td><td>Nasazlıq qeydə alınmadı</td></tr><tr><td>4 yanvar<span>08:00</span></td><td><strong>P06, P05, P01, P02, P04</strong><span>P06 — 5.1 · P05 — 4.5 · P01 — 4.1 · P02 — 3.5 · P04 — 3.4 mm/s</span></td><td><strong>P01 · 4 yanvar, 14:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>5 yanvar<span>08:00</span></td><td><strong>P04, P03, P06, P01, P05</strong><span>P04 — 5.1 · P03 — 4.4 · P06 — 3.8 · P01 — 2.8 · P05 — 2.6 mm/s</span></td><td><strong>P04 · 5 yanvar, 18:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>6 yanvar<span>08:00</span></td><td><strong>P05, P03, P02, P01, P04</strong><span>P05 — 5.3 · P03 — 4.5 · P02 — 3.7 · P01 — 3.1 · P04 — 2.9 mm/s</span></td><td><strong>P05 · 6 yanvar, 21:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>7 yanvar<span>08:00</span></td><td><strong>P02, P01, P06, P05, P04</strong><span>P02 — 5.2 · P01 — 4.7 · P06 — 3.8 · P05 — 3.6 · P04 — 2.3 mm/s</span></td><td><strong>P02 · 7 yanvar, 16:00</strong><span>Səhər seçilmişdi</span></td></tr></tbody></table></div>
+      <h2>Neçə nasaz nasosu əvvəlcədən seçmişdik?</h2>
+      <div class="stats"><article>Vibrasiyaya görə seçəndə<b>6 / 6</b></article>
+      <article>Adi növbə ilə getsəydik<b>6 / 6</b></article></div>
+      <details><summary>Adi növbə ilə getsəydik, hansı nasoslara baxardıq?</summary>
+      <p>Bu cədvəl yalnız müqayisə üçündür. Adi növbədə nasosları P01-dən başlayaraq
+      nömrə sırası ilə seçirik. Ertəsi gün qaldığımız yerdən davam edirik.
+      Hər iki halda həftəlik yoxlama sayı eynidir (35).</p>
+      <div class="scroll"><table><thead><tr><th>Gün</th><th>Ustanın planı</th>
+      <th>Adi növbə ilə seçilsəydi</th></tr></thead>
+      <tbody><tr><td>1 yanvar</td><td>P03, P05, P02, P06, P04</td><td>P01, P02, P03, P04, P05</td></tr><tr><td>2 yanvar</td><td>P02, P04, P06, P01, P03</td><td>P06, P01, P02, P03, P04</td></tr><tr><td>3 yanvar</td><td>P06, P04, P01, P05, P03</td><td>P05, P06, P01, P02, P03</td></tr><tr><td>4 yanvar</td><td>P06, P05, P01, P02, P04</td><td>P04, P05, P06, P01, P02</td></tr><tr><td>5 yanvar</td><td>P04, P03, P06, P01, P05</td><td>P03, P04, P05, P06, P01</td></tr><tr><td>6 yanvar</td><td>P05, P03, P02, P01, P04</td><td>P02, P03, P04, P05, P06</td></tr><tr><td>7 yanvar</td><td>P02, P01, P06, P05, P04</td><td>P01, P02, P03, P04, P05</td></tr></tbody></table></div></details>
+    </section>
+    <section id="plan6">
+      <h2>Ustanın gündəlik planı · 6 nasos</h2>
+      <p>Usta yalnız yaşıl sütundakı nasoslara baxır. Son sütunda demo jurnalında sonradan qeydə alınan hadisələr göstərilir. Məsələn, 1 yanvar sətri həmin gün saat 08:00-dan 2 yanvar saat 08:00-a
+      qədər olan dövrü əhatə edir.</p>
+      <div class="scroll"><table><thead><tr><th>Səhər planı</th>
+      <th>Usta hansı nasoslara baxsın?</th><th>Sonrakı 24 saatda nə baş verdi?</th></tr></thead>
+      <tbody><tr><td>1 yanvar<span>08:00</span></td><td><strong>P03, P05, P02, P06, P04, P01</strong><span>P03 — 5.4 · P05 — 4.8 · P02 — 3.1 · P06 — 2.9 · P04 — 2.3 · P01 — 2.1 mm/s</span></td><td><strong>P03 · 1 yanvar, 18:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>2 yanvar<span>08:00</span></td><td><strong>P02, P04, P06, P01, P03, P05</strong><span>P02 — 5.7 · P04 — 4.6 · P06 — 3.6 · P01 — 3.2 · P03 — 2.4 · P05 — 2.1 mm/s</span></td><td><strong>P04 · 2 yanvar, 22:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>3 yanvar<span>08:00</span></td><td><strong>P06, P04, P01, P05, P03, P02</strong><span>P06 — 5.2 · P04 — 4.1 · P01 — 3.2 · P05 — 2.8 · P03 — 2.1 · P02 — 1.9 mm/s</span></td><td>Nasazlıq qeydə alınmadı</td></tr><tr><td>4 yanvar<span>08:00</span></td><td><strong>P06, P05, P01, P02, P04, P03</strong><span>P06 — 5.1 · P05 — 4.5 · P01 — 4.1 · P02 — 3.5 · P04 — 3.4 · P03 — 2.8 mm/s</span></td><td><strong>P01 · 4 yanvar, 14:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>5 yanvar<span>08:00</span></td><td><strong>P04, P03, P06, P01, P05, P02</strong><span>P04 — 5.1 · P03 — 4.4 · P06 — 3.8 · P01 — 2.8 · P05 — 2.6 · P02 — 2.4 mm/s</span></td><td><strong>P04 · 5 yanvar, 18:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>6 yanvar<span>08:00</span></td><td><strong>P05, P03, P02, P01, P04, P06</strong><span>P05 — 5.3 · P03 — 4.5 · P02 — 3.7 · P01 — 3.1 · P04 — 2.9 · P06 — 2.6 mm/s</span></td><td><strong>P05 · 6 yanvar, 21:00</strong><span>Səhər seçilmişdi</span></td></tr><tr><td>7 yanvar<span>08:00</span></td><td><strong>P02, P01, P06, P05, P04, P03</strong><span>P02 — 5.2 · P01 — 4.7 · P06 — 3.8 · P05 — 3.6 · P04 — 2.3 · P03 — 2.1 mm/s</span></td><td><strong>P02 · 7 yanvar, 16:00</strong><span>Səhər seçilmişdi</span></td></tr></tbody></table></div>
+      <h2>Neçə nasaz nasosu əvvəlcədən seçmişdik?</h2>
+      <div class="stats"><article>Vibrasiyaya görə seçəndə<b>6 / 6</b></article>
+      <article>Adi növbə ilə getsəydik<b>6 / 6</b></article></div>
+      <details><summary>Adi növbə ilə getsəydik, hansı nasoslara baxardıq?</summary>
+      <p>Bu cədvəl yalnız müqayisə üçündür. Adi növbədə nasosları P01-dən başlayaraq
+      nömrə sırası ilə seçirik. Ertəsi gün qaldığımız yerdən davam edirik.
+      Hər iki halda həftəlik yoxlama sayı eynidir (42).</p>
+      <div class="scroll"><table><thead><tr><th>Gün</th><th>Ustanın planı</th>
+      <th>Adi növbə ilə seçilsəydi</th></tr></thead>
+      <tbody><tr><td>1 yanvar</td><td>P03, P05, P02, P06, P04, P01</td><td>P01, P02, P03, P04, P05, P06</td></tr><tr><td>2 yanvar</td><td>P02, P04, P06, P01, P03, P05</td><td>P01, P02, P03, P04, P05, P06</td></tr><tr><td>3 yanvar</td><td>P06, P04, P01, P05, P03, P02</td><td>P01, P02, P03, P04, P05, P06</td></tr><tr><td>4 yanvar</td><td>P06, P05, P01, P02, P04, P03</td><td>P01, P02, P03, P04, P05, P06</td></tr><tr><td>5 yanvar</td><td>P04, P03, P06, P01, P05, P02</td><td>P01, P02, P03, P04, P05, P06</td></tr><tr><td>6 yanvar</td><td>P05, P03, P02, P01, P04, P06</td><td>P01, P02, P03, P04, P05, P06</td></tr><tr><td>7 yanvar</td><td>P02, P01, P06, P05, P04, P03</td><td>P01, P02, P03, P04, P05, P06</td></tr></tbody></table></div></details>
+    </section>
+<footer>Vibrasiya sadə sıralama meyarıdır. Demo nasazlıq ehtimalını və yoxlama ilə neçə nasazlığın qarşısının alınacağını hesablamır.</footer>
+</main></html>
