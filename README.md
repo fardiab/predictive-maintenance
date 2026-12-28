@@ -1,51 +1,50 @@
 # Predictive Maintenance
 
-Məqsəd hər avadanlıq üçün növbəti 24 saatda nasazlıq riskini hesablamaqdır. Random Forest 100 cihazı riskə görə sıralayır. Gündə iki yoxlama limiti ilə ilkin model 168 haldan 45-ni, xəta və texniki xidmət tarixçəsini nəzərə alan yeni model 122-ni əvvəlcədən seçimə daxil edib. [İnteraktiv hesabatı](backtest.html) endirib brauzerdə açın.
+Which two machines should a technician inspect this morning? At 08:00 each day, a Random Forest ranks 100 machines by their risk of failure over the next 24 hours. The planner selects as many machines as the technician can inspect.
 
-## Sintetik demo
+Download the [interactive backtest](backtest.html) and open it in a browser to try daily limits from 1 to 10 machines. The [six-pump demo](planner.html) illustrates the scheduling logic with synthetic data. Both reports run offline.
 
-Python 3.9 və ya daha yeni versiya kifayətdir. Layihənin əsas qovluğunda macOS və Linux üçün əmrlər
+## Results
 
-```bash
-PYTHONPATH=src python3 -m predictive_maintenance examples/readings.csv examples/failures.csv --observed-until 2026-01-03T00:00:00Z
-PYTHONPATH=src python3 -m unittest discover -s tests -v
-```
+With two inspections per day, the model using sensor readings, error logs, and maintenance history selected **122 of 168 failure cases**, counting each machine once per day. The sensor-only model selected 45.
 
-## Data
+| Selection method | Failure cases covered | Recall |
+| --- | ---: | ---: |
+| Random Forest with error and maintenance history | 122 / 168 | 72.6% |
+| Random Forest with sensor readings only | 45 / 168 | 26.8% |
+| Highest current vibration | 16 / 168 | 9.5% |
+| Round-robin inspection | 2 / 168 | 1.2% |
 
-Hər iki CSV-də `machine_id` və UTC offset ilə ISO 8601 formatlı `time` olmalıdır. Sensor sütunları olduğu kimi saxlanır. Hər nasazlıq ayrıca sətirdir. `--observed-until` bütün avadanlıqlar üzrə nasazlıq jurnalının tam olduğu son andır.
+The model missed 46 failure cases. Of the 182 inspection slots it assigned, 122 corresponded to a failure in the following 24 hours, giving **67.0% precision**.
 
-| failure_24h | Mənası |
-| --- | --- |
-| 1 | Ölçmədən sonra ən gec 24 saat ərzində eyni avadanlıqda nasazlıq qeydə alınıb |
-| 0 | Tam 24 saat müşahidə olunub və nasazlıq baş verməyib |
-| Boş | Müşahidə müddəti çatmır və nasazlıq qeydə alınmayıb. Bu sətir train və evaluation üçün yararsızdır |
+### How to read the report
 
-## Struktur
+The inspection list shows what the technician would have seen at 08:00. The outcome column shows what the failure log recorded afterward. For example, on October 1, the model selected M092 and M084. Both had a failure at 06:00 on October 2, 22 hours after selection. Three other machines also failed during that window.
 
-- [labels.py](src/predictive_maintenance/labels.py) hər avadanlıq üzrə növbəti hadisəni tapır.
-- [__main__.py](src/predictive_maintenance/__main__.py) CLI vasitəsilə CSV oxuyur və nəticəni standart çıxışa yazır.
-- [tests](tests) vaxt sərhədlərini və avadanlıqların ayrı hesablanmasını yoxlayır.
-- [examples](examples) sintetik sensor ölçmələrini və nasazlıq jurnalını saxlayır.
-- `data/raw/` orijinal, `data/processed/` emal edilmiş lokal fayllar üçündür.
+Each method uses the same daily inspection limit. Round-robin selection follows machine ID order and resumes where it stopped the previous day. Changing the limit also changes which machines come up for inspection on each day.
 
-## Maintenance Planner
+## Backtest design
 
-[İnteraktiv demo](planner.html) faylını lokal brauzerdə açın. 1–6 arası gündəlik limit seçin. Hər gün eyni vaxtda vibrasiyası yüksək nasoslar və sabit siyahı üzrə növbəti nasoslar seçilir. Nəticə hər üsulun növbəti 24 saatda nasazlıq qeydə alınan neçə cihazı əvvəlcədən seçdiyini göstərir.
+The [Microsoft Azure Predictive Maintenance dataset](https://www.kaggle.com/datasets/arnabbiswas1/microsoft-azure-predictive-maintenance) contains hourly sensor readings and event logs. All times follow the source dataset.
 
-[Planner](src/predictive_maintenance/planner.py) tam müşahidə olunmuş günlərdə eyni cihazları müqayisə edir. Bərabər balda cihaz kodu əsas götürülür. [Demo ölçmələri](examples/fleet.csv) və [nasazlıq jurnalı](examples/fleet_failures.csv) sintetikdir. Vibrasiya (mm/s) bu ssenaridə sadə baseline kimi istifadə olunur. Rəqəmlər real avadanlıqda effektivliyi göstərmir.
+| Split | Decision dates in 2015 | Machine-days | Positive cases |
+| --- | --- | ---: | ---: |
+| Train | January 2 through September 29 | 27,100 | 528 |
+| Test | October 1 through December 30 | 9,100 | 168 |
 
-HTML faylını yenidən yaratmaq üçün layihənin əsas qovluğunda bu əmri işlədin.
+September 30 is excluded because its 24-hour target window reaches the start of the test period. The final incomplete observation window is also excluded.
 
-```bash
-PYTHONPATH=src python3 app/build_demo.py
-```
+- **Target** — A machine-day is positive if any component fails after the decision time and up to 24 hours later. Multiple failures on the same machine in that window count once.
+- **Sensor features** — Voltage, rotation speed, pressure, and vibration at 08:00, plus their trailing 6-hour and 24-hour means including the current reading.
+- **History features** — Counts for five error types over the preceding 24 hours and hours since the last service for each of four components. Missing service history is encoded as `-1`. Only records available by the decision time are used.
 
-## Random Forest · 100 cihaz
+### Limitations
 
-[İnteraktiv hesabatı](backtest.html) lokal brauzerdə açın. Gündə 1–10 cihaz seçmək olur. Altı nasoslu sintetik demo ayrıca saxlanır.
+The backtest measures how often a machine appeared on the inspection list before a recorded failure. It cannot establish how many failures an inspection would prevent. Both models were evaluated on the same 91 days, and the earlier results were known during development. Independent validation requires a fresh period. Most failures in this dataset were logged at 06:00, so the results may differ under other reporting schedules.
 
-[Microsoft Azure PdM datasetini](https://www.kaggle.com/datasets/arnabbiswas1/microsoft-azure-predictive-maintenance) ZIP formatında `data/raw/azure.zip` kimi saxlayın. Python 3.11+ ilə layihə qovluğunda işlədin.
+## Reproduce the backtest
+
+Save the [dataset ZIP](https://www.kaggle.com/datasets/arnabbiswas1/microsoft-azure-predictive-maintenance) as `data/raw/azure.zip`. Run these commands from the repository root on macOS or Linux with Python 3.11 or later.
 
 ```bash
 python3 -m venv .venv
@@ -54,14 +53,46 @@ python -m pip install -r requirements-train.txt
 export PYTHONPATH=src
 python -m predictive_maintenance.benchmark
 python app/build_report.py
-python -m unittest discover -s tests
+python -m unittest discover -s tests -v
 ```
 
-- **Features** — saat 08:00-da gərginlik, fırlanma sürəti, təzyiq, vibrasiya və bu saat daxil olmaqla əvvəlki 6 və 24 saatın ortalamaları.
-- **Target** — növbəti 24 saatda həmin cihazın ən azı bir komponenti sıradan çıxıbsa 1. Bir cihazda eyni pəncərədəki nasazlıqlar bir dəfə sayılır.
-- **Train** — 2 yanvar – 29 sentyabr 2015. 27 100 sətirdən 528-i müsbətdir. 30 sentyabrın target pəncərəsi test başlanğıcına çatdığı üçün həmin gün kənarda saxlanır.
-- **Test** — 1 oktyabr – 30 dekabr 2015. Son natamam gün çıxarılır. 91 gün ərzində 9 100 cihaz-günü üzrə 168 müsbət hal var.
+The benchmark writes daily scores and failure records to `data/processed/`. The report builder reads those files and generates `backtest.html`.
 
-Yeni model saat 08:00 daxil olmaqla son 24 saatda beş növ xəta üzrə sayları və dörd komponentin hər birinin son xidmətindən keçən saatları da istifadə edir. Əvvəlki xidmət məlum deyilsə, dəyər -1 olur.
+## Run the synthetic demo
 
-Gündə iki cihaz seçəndə yeni Random Forest 168 haldan 122-ni, ilkin Random Forest 45-ni, cari vibrasiya 16-nı, adi növbə 2-ni əhatə edib. Modelin 182 seçimindən 122-si sonradan nasazlıqla üst-üstə düşüb. Eyni test dövrünə əvvəlki modeldə də baxılıb. Nəticəni müstəqil təsdiqləmək üçün yeni dövr lazımdır. Bu, tarixi nümunə üzərində sıralama sınağıdır. Real nasazlıqların qarşısının alınmasını ölçmür. Saatlar mənbədəki kimidir. Nasazlıq vaxtlarının əsasən saat 06:00-da cəmlənməsi nəticələrin başqa iş rejimlərinə tətbiqini məhdudlaşdırır.
+The demo uses Python 3.9 or later and the standard library. Choose a daily limit of one to six pumps in [Maintenance Planner](planner.html). The planner compares the pumps with the highest vibration in mm/s against a fixed rotation. Machine ID breaks ties. The [readings](examples/fleet.csv) and [failure log](examples/fleet_failures.csv) are synthetic.
+
+Rebuild the demo from the repository root.
+
+```bash
+PYTHONPATH=src python3 app/build_demo.py
+```
+
+## Label your own sensor readings
+
+Both CSV files must include `machine_id` and `time`. Use ISO 8601 timestamps with a UTC offset and one row per failure in the event log. Set `--observed-until` to the last instant for which the log is complete across all machines.
+
+```bash
+PYTHONPATH=src python3 -m predictive_maintenance examples/readings.csv examples/failures.csv --observed-until 2026-01-03T00:00:00Z
+```
+
+The command preserves the sensor columns, appends `failure_24h`, and writes the resulting CSV to standard output.
+
+| Label | Meaning |
+| --- | --- |
+| `1` | The machine failed within the following 24 hours. |
+| `0` | The full 24 hours were observed without a recorded failure. |
+| Blank | Follow-up ended early with no recorded failure. Exclude this row from training and evaluation. |
+
+## Project structure
+
+| Path | Purpose |
+| --- | --- |
+| [labels.py](src/predictive_maintenance/labels.py) | Find the next failure for each machine and assign targets. |
+| [CLI](src/predictive_maintenance/__main__.py) | Read sensor and event CSV files and output labeled rows. |
+| [history.py](src/predictive_maintenance/history.py) | Build error and maintenance features at each decision time. |
+| [benchmark.py](src/predictive_maintenance/benchmark.py) | Train and evaluate both Random Forest models. |
+| [planner.py](src/predictive_maintenance/planner.py) | Rank machines and compare daily inspection policies. |
+| [app](app) | Build the two offline HTML reports. |
+| [examples](examples) | Provide synthetic input files. |
+| [tests](tests) | Check time boundaries, machine isolation, feature calculations, and inspection limits. |
