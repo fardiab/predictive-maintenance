@@ -96,3 +96,7 @@ The command preserves the sensor columns, appends `failure_24h`, and writes the 
 | [app](app) | Build the two offline HTML reports. |
 | [examples](examples) | Provide synthetic input files. |
 | [tests](tests) | Check time boundaries, machine isolation, feature calculations, and inspection limits. |
+
+## License
+
+The project code and documentation are licensed under the [MIT License](LICENSE). The Microsoft Azure Predictive Maintenance dataset remains subject to its own terms.
